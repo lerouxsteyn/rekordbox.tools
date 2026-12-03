@@ -73,4 +73,4 @@ echo '{"id":1,"cmd":"preflight"}' | .venv/bin/python -I engine/worker.py
 
 ## Platform
 
-macOS assumptions: `.venv/bin/python`, `open` for reports, `pgrep` on the app bundle path, `~/Library/...` backup sources, `rsync` in the undo hint.
+Platform differences (macOS / Windows): the venv Python (`cli/worker.mjs`), the default `rekordboxDir` (`cli/config.mjs`, `engine/config.py`), backup sources and the running check (`engine/safety.py`; `pgrep` is macOS only, pyrekordbox's psutil lookup runs everywhere), opening reports and the restore command (`openFile`, `restoreCommand` in `cli/ui.mjs`). rekordbox stores track paths with forward slashes on Windows too, so `sync.norm` turns backslashes into `/` before comparing.

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
-import { startWorker } from "./worker.mjs";
+import { startWorker, python } from "./worker.mjs";
 import prompts from "prompts";
 import * as cues from "./commands/cues.mjs";
 import * as sync from "./commands/sync.mjs";
@@ -31,8 +31,9 @@ for (let i = 0; i < argv.length; i++) {
 
 // ---- environment check
 const missing = [];
-if (!fs.existsSync(path.join(root, ".venv/bin/python"))) missing.push("python3.11 -m venv .venv && .venv/bin/pip install -r engine/requirements.txt");
-if (spawnSync("ffmpeg", ["-version"]).status !== 0) missing.push("brew install ffmpeg");
+const win = process.platform === "win32";
+if (!fs.existsSync(python)) missing.push(win ? "python3.11 -m venv .venv; .venv\\Scripts\\python -m pip install -r engine/requirements.txt" : "python3.11 -m venv .venv && .venv/bin/python -m pip install -r engine/requirements.txt");
+if (spawnSync("ffmpeg", ["-version"]).status !== 0) missing.push(win ? "winget install Gyan.FFmpeg" : "brew install ffmpeg");
 if (missing.length) {
   console.error("Setup needed:\n  " + missing.join("\n  "));
   process.exit(1);

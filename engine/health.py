@@ -140,7 +140,7 @@ def html(path, r):
     tiles += pages.tile(c["newFiles"], "Files rekordbox doesn't have") if r["musicFolder"] else ""
     tiles += pages.tile(len(r["prune"]), f"Backups beyond {r['keepBackups']}")
 
-    mf = (r["musicFolder"] or "").rstrip("/") + "/"
+    mf = sync.norm(r["musicFolder"] or "").rstrip("/") + "/"
     short = lambda p: p[len(mf):] if r["musicFolder"] and p.startswith(mf) else p
 
     def copy_line(o, best):

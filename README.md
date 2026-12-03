@@ -23,7 +23,7 @@ Everything that writes to rekordbox waits for rekordbox to be closed, offers a b
 | ffmpeg    | any     | `brew install ffmpeg`                  | `winget install Gyan.FFmpeg`           |
 | rekordbox | 7       | [rekordbox.com](https://rekordbox.com) | [rekordbox.com](https://rekordbox.com) |
 
-> ⚠️ **Windows:** the tools above install fine, but the project uses a Unix-style `.venv/bin/python` and macOS paths for backups. It has only been run on macOS.
+> ⚠️ **Windows:** works too. Use `.venv\Scripts\python` where the steps say `.venv/bin/python`. The library folder defaults to `%APPDATA%\Pioneer\rekordbox`, and backups, the "is rekordbox open" check and the restore command (`robocopy`) all use Windows paths. It's been run on macOS much longer than on Windows.
 
 ## 📦 Install
 
@@ -32,7 +32,7 @@ git clone https://github.com/lerouxsteyn/rekordbox.tools.git
 cd rekordbox.tools
 npm install
 python3.11 -m venv .venv
-.venv/bin/python -m pip install -r engine/requirements.txt
+.venv/bin/python -m pip install -r engine/requirements.txt   # Windows: .venv\Scripts\python -m pip install -r engine/requirements.txt
 npm start
 ```
 
@@ -144,14 +144,20 @@ Saved in `config.json` in the project folder (gitignored).
 | rekordbox playlist folder for suggested orders  | `!Rekordbox Tools`             | Where playlist analysis saves a suggested order (created when missing; empty = top level; `A/B` for a folder inside a folder)                                |
 | Flow: flag BPM jumps above                       | 4%                             |                                                                                                                                                             |
 | Hot cues: minimum confidence                     | 0.6                            | Cue pairs below this are skipped, and the track needs review                                                                                                |
-| rekordbox library folder                         | `~/Library/Pioneer/rekordbox`  | Where rekordbox keeps `master.db`                                                                                                                           |
+| rekordbox library folder                         | `~/Library/Pioneer/rekordbox` (Windows: `~/AppData/Roaming/Pioneer/rekordbox`) | Where rekordbox keeps `master.db`                                                                                                                           |
 
 ## 🛟 Backups
 
-Before any write you're offered a backup of your library in `backup/`, and **Back up rekordbox** in the menu makes one whenever you like (rekordbox must be closed). Each backup holds `~/Library/Pioneer/rekordbox` plus rekordbox's settings folders in Application Support. After a write or a backup, the tool prints the command to restore it:
+Before any write you're offered a backup of your library in `backup/`, and **Back up rekordbox** in the menu makes one whenever you like (rekordbox must be closed). Each backup holds `~/Library/Pioneer/rekordbox` plus rekordbox's settings folders in Application Support (on Windows, `%APPDATA%\Pioneer\rekordbox`, `rekordbox6` and `rekordboxAgent`). After a write or a backup, the tool prints the command to restore it:
 
 ```bash
 rsync -a --delete "backup/<date>/Library-Pioneer/rekordbox/" ~/Library/Pioneer/rekordbox/
+```
+
+On Windows:
+
+```powershell
+robocopy "backup\<date>\Library-Pioneer\rekordbox" "$env:APPDATA\Pioneer\rekordbox" /MIR
 ```
 
 ## 🗂️ Project layout

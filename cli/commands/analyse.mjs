@@ -1,9 +1,8 @@
 // Playlist analysis: BPM, key, length, cues, intensity and flow per track, average BPM, the set time, and a suggested
 // order (intensity arc, harmonic keys, small BPM jumps) that can be saved as a new playlist in rekordbox.
-import { spawn } from "node:child_process";
 import prompts from "prompts";
 import { loadConfig } from "../config.mjs";
-import { c, mmss, offerBackup, pickPlaylist, table, waitForRekordboxClosed } from "../ui.mjs";
+import { c, mmss, offerBackup, openFile, pickPlaylist, restoreCommand, table, waitForRekordboxClosed } from "../ui.mjs";
 import { intensityPill } from "./intensity.mjs";
 
 const intensity = intensityPill;
@@ -83,7 +82,7 @@ export async function run(w, onCancel) {
 
   console.log(`\nReport: ${d.html}`);
   const { open } = await prompts({ type: "confirm", name: "open", message: "Open the report in your browser?", initial: true }, { onCancel });
-  if (open) spawn("open", [d.html], { stdio: "ignore", detached: true }).unref();
+  if (open) openFile(d.html);
 
   // the writes: comments (when chosen before the analysis) and the new playlist (asked now), with one backup
   const ratings = mode === "write" ? d.toWrite : {};
@@ -112,7 +111,7 @@ export async function run(w, onCancel) {
     console.log(c.green(`Done and read back OK: "${r.path}" with ${r.tracks} tracks${r.createdFolders ? ` (playlist folder created)` : ""}.`));
   }
   const pre = await w.call("preflight");
-  console.log(`Backup: ${backupPath ?? "none"}${backupPath ? `\nTo undo: quit rekordbox, then  rsync -a --delete "${backupPath}/Library-Pioneer/rekordbox/" "${pre.rekordboxDir}/"` : ""}`);
+  console.log(`Backup: ${backupPath ?? "none"}${backupPath ? `\nTo undo: quit rekordbox, then  ${restoreCommand(backupPath, pre.rekordboxDir)}` : ""}`);
 }
 
 // Whether to save the suggested order as a new playlist, and where: {folder, name}, or null. The folder is from

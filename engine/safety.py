@@ -1,19 +1,22 @@
 """Guards around writing to the library: is rekordbox open, and backups."""
-import shutil, subprocess, time
+import os, shutil, subprocess, sys, time
 from pathlib import Path
 
 import rekordbox as L
 
+# rekordbox's settings live beside the library: ~/Library/Application Support on macOS, %APPDATA% on Windows.
+# The backup folder names stay the same on both, so the undo command finds them.
+APP_SUPPORT = Path.home() / ("AppData/Roaming/Pioneer" if os.name == "nt" else "Library/Application Support/Pioneer")
 BACKUP_SOURCES = {
     "Library-Pioneer/rekordbox": L.RB_DIR,
-    "ApplicationSupport-Pioneer/rekordbox6": Path.home() / "Library/Application Support/Pioneer/rekordbox6",
-    "ApplicationSupport-Pioneer/rekordboxAgent": Path.home() / "Library/Application Support/Pioneer/rekordboxAgent",
+    "ApplicationSupport-Pioneer/rekordbox6": APP_SUPPORT / "rekordbox6",
+    "ApplicationSupport-Pioneer/rekordboxAgent": APP_SUPPORT / "rekordboxAgent",
 }
 
 
 def rekordbox_running():
-    """True if the rekordbox app is open. Checks the process path as well as the name, plus pyrekordbox's own lookup."""
-    if subprocess.run(["pgrep", "-f", "rekordbox.app/Contents/MacOS/rekordbox$"], capture_output=True).returncode == 0:
+    """True if the rekordbox app is open. On macOS checks the process path as well as the name; everywhere, pyrekordbox's own lookup."""
+    if sys.platform == "darwin" and subprocess.run(["pgrep", "-f", "rekordbox.app/Contents/MacOS/rekordbox$"], capture_output=True).returncode == 0:
         return True
     from pyrekordbox.utils import get_rekordbox_pid
     return bool(get_rekordbox_pid())

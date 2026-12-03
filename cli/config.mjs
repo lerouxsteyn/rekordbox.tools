@@ -22,7 +22,7 @@ export const DEFAULTS = {
   setTime: { lastTrackEnd: "D" },
   flow: { maxBpmJumpPct: 4 },
   cues: { minConfidence: 0.6 },
-  rekordboxDir: "~/Library/Pioneer/rekordbox",
+  rekordboxDir: process.platform === "win32" ? "~/AppData/Roaming/Pioneer/rekordbox" : "~/Library/Pioneer/rekordbox",
 };
 
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);

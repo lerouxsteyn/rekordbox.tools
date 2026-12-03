@@ -1,7 +1,7 @@
 // Analyse playlists and set hot cues A–E.
 import prompts from "prompts";
 import { loadConfig } from "../config.mjs";
-import { offerBackup, pickPlaylists, waitForRekordboxClosed } from "../ui.mjs";
+import { offerBackup, pickPlaylists, restoreCommand, waitForRekordboxClosed } from "../ui.mjs";
 
 // seeded shuffle (mulberry32)
 function rng(seed) {
@@ -214,6 +214,6 @@ export async function run(w, opt, onCancel) {
   const pre = await w.call("preflight");
   if (mode === "db" && out.written)
     console.log(
-      `Backup: ${backupPath ?? "none"}\nWritten to the rekordbox library and read back OK. Open rekordbox and check hot cues A–E.${pre.coloured ? "" : "\nCues are uncoloured; to colour them see: npm run colours"}${backupPath ? `\nTo undo: quit rekordbox, then  rsync -a --delete "${backupPath}/Library-Pioneer/rekordbox/" "${pre.rekordboxDir}/"` : ""}`,
+      `Backup: ${backupPath ?? "none"}\nWritten to the rekordbox library and read back OK. Open rekordbox and check hot cues A–E.${pre.coloured ? "" : "\nCues are uncoloured; to colour them see: npm run colours"}${backupPath ? `\nTo undo: quit rekordbox, then  ${restoreCommand(backupPath, pre.rekordboxDir)}` : ""}`,
     );
 }

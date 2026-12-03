@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "start": "node cli/index.mjs",
-    "test": ".venv/bin/python -I tests/test_tools.py",
-    "kinds": ".venv/bin/python engine/cues/calibrate.py kinds",
-    "colours": ".venv/bin/python engine/cues/calibrate.py colours"
+    "test": "node cli/py.mjs -I tests/test_tools.py",
+    "kinds": "node cli/py.mjs engine/cues/calibrate.py kinds",
+    "colours": "node cli/py.mjs engine/cues/calibrate.py colours"
   },
   "dependencies": {
     "prompts": "^2.4.2"

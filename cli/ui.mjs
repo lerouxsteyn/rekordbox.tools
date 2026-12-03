@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process";
 import prompts from "prompts";
 import { isIgnored, loadConfig } from "./config.mjs";
 
@@ -102,4 +103,17 @@ export async function pickPlaylist(w, onCancel, message = "Playlist") {
     suggest: (input, choices) => Promise.resolve(choices.filter((ch) => ch.title.toLowerCase().includes(input.toLowerCase()))),
   }, { onCancel });
   return p;
+}
+
+// Open a file in its default app (a report in the browser).
+export function openFile(file) {
+  const [cmd, args] = process.platform === "win32" ? ["explorer.exe", [file]] : ["open", [file]];
+  spawn(cmd, args, { stdio: "ignore", detached: true }).unref();
+}
+
+// The command that puts a backup of the library back in place.
+export function restoreCommand(backupPath, rekordboxDir) {
+  return process.platform === "win32"
+    ? `robocopy "${backupPath}\\Library-Pioneer\\rekordbox" "${rekordboxDir}" /MIR`
+    : `rsync -a --delete "${backupPath}/Library-Pioneer/rekordbox/" "${rekordboxDir}/"`;
 }

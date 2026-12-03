@@ -1,11 +1,12 @@
 """config.json in the project root (gitignored): settings and this library's hot cue calibration.
 The Node CLI owns most settings; Python reads only what it needs and saves the calibration."""
-import json
+import json, os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PATH = ROOT / "config.json"
-DEFAULTS = {"rekordboxDir": "~/Library/Pioneer/rekordbox"}
+# rekordbox keeps its library in ~/Library on macOS and in %APPDATA% (AppData/Roaming) on Windows
+DEFAULTS = {"rekordboxDir": "~/AppData/Roaming/Pioneer/rekordbox" if os.name == "nt" else "~/Library/Pioneer/rekordbox"}
 
 
 def load():

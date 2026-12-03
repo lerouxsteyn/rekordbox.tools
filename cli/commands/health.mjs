@@ -1,8 +1,7 @@
 // Library health report: only reads, except pruning old backups and fixing missing files, each when asked.
-import { spawn } from "node:child_process";
 import prompts from "prompts";
 import { loadConfig } from "../config.mjs";
-import { c, offerBackup, waitForRekordboxClosed } from "../ui.mjs";
+import { c, offerBackup, openFile, restoreCommand, waitForRekordboxClosed } from "../ui.mjs";
 
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 
@@ -39,7 +38,7 @@ export async function run(w, onCancel) {
     if (ok) console.log(`Deleted ${(await w.call("prune_backups", { keep: cfg.keepBackups })).length} backup(s).`);
   }
   const { open } = await prompts({ type: "confirm", name: "open", message: "Open the full report in your browser?", initial: true }, { onCancel });
-  if (open) spawn("open", [r.html], { stdio: "ignore", detached: true }).unref();
+  if (open) openFile(r.html);
   if (fixes || r.removable) await applyChanges(w, onCancel, cfg, fixes, r.removable, f.repoint);
 }
 
@@ -73,5 +72,5 @@ async function applyChanges(w, onCancel, cfg, fixes, removable, repoints) {
     console.log(c.green(`Done and read back OK: ${plural(s.tracks, "track")} removed from the collection, with ${plural(linked, "linked row")} (cues, history entries, analysis records). Playlists unchanged.`));
   }
   const pre = await w.call("preflight");
-  console.log(`Backup: ${backupPath ?? "none"}${backupPath ? `\nTo undo: quit rekordbox, then  rsync -a --delete "${backupPath}/Library-Pioneer/rekordbox/" "${pre.rekordboxDir}/"` : ""}`);
+  console.log(`Backup: ${backupPath ?? "none"}${backupPath ? `\nTo undo: quit rekordbox, then  ${restoreCommand(backupPath, pre.rekordboxDir)}` : ""}`);
 }

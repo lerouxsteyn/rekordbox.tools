@@ -1,7 +1,7 @@
 // Sync folders to playlists: each folder in the music folder that holds audio files mirrors a rekordbox playlist.
 import prompts from "prompts";
 import { ensureMusicFolder, loadConfig } from "../config.mjs";
-import { c, offerBackup, waitForRekordboxClosed } from "../ui.mjs";
+import { c, offerBackup, restoreCommand, waitForRekordboxClosed } from "../ui.mjs";
 
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 
@@ -82,5 +82,5 @@ export async function run(w, onCancel) {
     `${plural(s.relocated, "track")} relocated, ${plural(s.addedTracks, "track")} added (${s.newTracks} new to rekordbox), ${plural(s.removedTracks, "track")} removed.`));
   if (s.newTracks) console.log(`${plural(s.newTracks, "new track")} still need analysing: in rekordbox, select them (sort the collection by Date Added), right-click → Analyze Track.`);
   const pre = await w.call("preflight");
-  console.log(`Backup: ${backupPath ?? "none"}${backupPath ? `\nTo undo: quit rekordbox, then  rsync -a --delete "${backupPath}/Library-Pioneer/rekordbox/" "${pre.rekordboxDir}/"` : ""}`);
+  console.log(`Backup: ${backupPath ?? "none"}${backupPath ? `\nTo undo: quit rekordbox, then  ${restoreCommand(backupPath, pre.rekordboxDir)}` : ""}`);
 }

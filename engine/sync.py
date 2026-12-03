@@ -4,8 +4,10 @@ import unicodedata
 
 
 def norm(path):
-    """Paths compare in NFC: macOS file names come back from the file system decomposed (NFD)."""
-    return unicodedata.normalize("NFC", str(path))
+    """Paths compare in NFC: macOS file names come back from the file system decomposed (NFD).
+    On Windows they compare with forward slashes, the way rekordbox stores them."""
+    p = unicodedata.normalize("NFC", str(path))
+    return p.replace(os.sep, "/") if os.sep != "/" else p
 
 
 def skipped(rel, skip):

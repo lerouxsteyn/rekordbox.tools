@@ -1,7 +1,7 @@
 // Analyse intensity: rate the tracks of one or more playlists 1-5 (each playlist on its own scale), and optionally
 // write the ratings to the rekordbox comments under each playlist's name.
 import prompts from "prompts";
-import { c, offerBackup, pickPlaylists, table, waitForRekordboxClosed } from "../ui.mjs";
+import { c, offerBackup, pickPlaylists, restoreCommand, table, waitForRekordboxClosed } from "../ui.mjs";
 
 // same colours as the HTML report: 1 soft and cool to 5 banging and hot
 export const INT_COLOURS = { 1: ["#3d7fc4", "#ffffff"], 2: ["#3aa39a", "#ffffff"], 3: ["#e3b43c", "#111111"], 4: ["#ea7f36", "#111111"], 5: ["#d4433b", "#ffffff"] };
@@ -73,5 +73,5 @@ export async function run(w, onCancel) {
     console.log(c.green(`"${x.name}": ${r.written} comment${r.written === 1 ? "" : "s"} written and read back OK.`));
   }
   const pre = await w.call("preflight");
-  console.log(`Backup: ${backupPath ?? "none"}${backupPath ? `\nTo undo: quit rekordbox, then  rsync -a --delete "${backupPath}/Library-Pioneer/rekordbox/" "${pre.rekordboxDir}/"` : ""}`);
+  console.log(`Backup: ${backupPath ?? "none"}${backupPath ? `\nTo undo: quit rekordbox, then  ${restoreCommand(backupPath, pre.rekordboxDir)}` : ""}`);
 }

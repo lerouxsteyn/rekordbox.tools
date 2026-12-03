@@ -1,10 +1,10 @@
 # Rekordbox Tools
 
-A terminal toolbox for a rekordbox 7 library: hot cue detection, folder-to-playlist sync, playlist analysis and a library health report. Node (ESM) menu in `cli/`, Python 3.11 worker in `engine/`. macOS only in practice. User-facing behaviour is described in [README.md](README.md).
+A terminal toolbox for a rekordbox 7 library: hot cue detection, folder-to-playlist sync, playlist analysis and a library health report. Node (ESM) menu in `cli/`, Python 3.11 worker in `engine/`. Runs on macOS and Windows (see the platform notes in [docs/architecture.md](docs/architecture.md)). User-facing behaviour is described in [README.md](README.md).
 
 ## The library is real
 
-This code writes to the user's own rekordbox collection (`~/Library/Pioneer/rekordbox/master.db`), which holds years of hand-set cues and history.
+This code writes to the user's own rekordbox collection (`~/Library/Pioneer/rekordbox/master.db`, or `%APPDATA%\Pioneer\rekordbox\master.db` on Windows), which holds years of hand-set cues and history.
 
 - Never run anything that writes to the live library unless the user asks for that specific write. That includes `npm start` flows with `--yes`, `sync_apply`, `create_playlist`, `write_intensity`, `fix_apply` or `cleanup_apply` with `target: "live"`, `write_cues` with `mode: "db"`, and calling `write_db()`, `sync.apply()`, `playlists.create()`, `comments.write()`, `fix.apply()` or `cleanup.apply()` without a copy's path.
 - Test writes against a copy: see [.claude/rules/library-safety.md](.claude/rules/library-safety.md).
@@ -19,7 +19,7 @@ npm run kinds -- "track title"     # calibrate hot cue slot numbers
 npm run colours -- "track title"   # calibrate hot cue colours
 ```
 
-Setup: `npm install`, `python3.11 -m venv .venv`, `.venv/bin/python -m pip install -r engine/requirements.txt`, plus `ffmpeg` on the PATH.
+Setup: `npm install`, `python3.11 -m venv .venv`, `.venv/bin/python -m pip install -r engine/requirements.txt` (`.venv\Scripts\python` on Windows; `cli/worker.mjs` exports the right path and `cli/py.mjs` runs it for npm scripts), plus `ffmpeg` on the PATH.
 
 The menu is built on `prompts` and can't be driven from a non-interactive shell. To check engine behaviour, import the modules from a script, or pipe JSON lines to the worker (see [docs/architecture.md](docs/architecture.md)).
 

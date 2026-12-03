@@ -4,9 +4,11 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+// venv layout differs: bin/python on macOS and Linux, Scripts\python.exe on Windows
+export const python = path.join(root, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
 
 export function startWorker() {
-  const proc = spawn(path.join(root, ".venv/bin/python"), ["-I", path.join(root, "engine/worker.py")], {
+  const proc = spawn(python, ["-I", path.join(root, "engine/worker.py")], {
     cwd: root,
     stdio: ["pipe", "pipe", "inherit"],
   });
